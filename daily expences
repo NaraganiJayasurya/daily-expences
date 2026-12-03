@@ -1,0 +1,145 @@
+
+import json
+import os
+from datetime import datetime
+
+FILE = "expenses.json"
+
+def load_expenses():
+    if os.path.exists(FILE):
+        with open(FILE, "r") as f:
+            return json.load(f)
+    return []
+
+def save_expenses(expenses):
+    with open(FILE, "w") as f:
+        json.dump(expenses, f, indent=4)
+
+expenses = load_expenses()
+
+def add_expense():
+    try:
+        amount = float(input("Enter amount: ₹"))
+
+        if amount <= 0:
+            print("Amount must be greater than zero!")
+            return
+
+        category = input("Enter category: ").strip()
+        description = input("Enter description: ").strip()
+
+        if not category or not description:
+            print("Category and description are required!")
+            return
+
+        expense = {
+            "amount": amount,
+            "category": category,
+            "description": description,
+            "date": datetime.now().strftime("%Y-%m-%d")
+        }
+
+        expenses.append(expense)
+        save_expenses(expenses)
+
+        print("Expense added successfully!")
+
+    except ValueError:
+        print("Please enter a valid amount!")
+
+def view_expenses():
+    print("\n====== EXPENSE HISTORY ======")
+
+    if not expenses:
+        print("No expenses found.")
+        return
+
+    for i, expense in enumerate(expenses, 1):
+        print(
+            f"{i}. {expense['date']} | "
+            f"{expense['category']} | "
+            f"{expense['description']} | "
+            f"₹{expense['amount']:.2f}"
+        )
+
+def show_total():
+    total = sum(e["amount"] for e in expenses)
+    print(f"\nTotal spending: ₹{total:.2f}")
+
+def category_report():
+    print("\n====== CATEGORY REPORT ======")
+
+    report = {}
+
+    for expense in expenses:
+        category = expense["category"]
+        report[category] = (
+            report.get(category, 0) + expense["amount"]
+        )
+
+    if not report:
+        print("No expenses to report.")
+        return
+
+    for category, amount in report.items():
+        print(f"{category}: ₹{amount:.2f}")
+
+def set_budget():
+    try:
+        budget = float(input("Enter monthly budget: ₹"))
+
+        if budget <= 0:
+            print("Budget must be positive!")
+            return
+
+        now = datetime.now()
+        monthly_total = sum(
+            e["amount"] for e in expenses
+            if e["date"][:7] == now.strftime("%Y-%m")
+        )
+
+        print(f"Monthly spending: ₹{monthly_total:.2f}")
+        print(f"Your budget: ₹{budget:.2f}")
+
+        if monthly_total > budget:
+            print("WARNING: You have exceeded your budget!")
+        else:
+            print(
+                f"Remaining budget: ₹{budget-monthly_total:.2f}"
+            )
+
+    except ValueError:
+        print("Enter a valid budget!")
+
+def main():
+    while True:
+        print("\n==============================")
+        print("     SMART EXPENSE TRACKER")
+        print("==============================")
+        print("1. Add Expense")
+        print("2. View Expenses")
+        print("3. Total Spending")
+        print("4. Category Report")
+        print("5. Check Monthly Budget")
+        print("0. Exit")
+
+        choice = input("\nEnter choice: ")
+
+        if choice == "1":
+            add_expense()
+        elif choice == "2":
+            view_expenses()
+        elif choice == "3":
+            show_total()
+        elif choice == "4":
+            category_report()
+        elif choice == "5":
+            set_budget()
+        elif choice == "0":
+            print("Thank you for using Expense Tracker!")
+            break
+        else:
+            print("Invalid choice!")
+
+if __name__ == "__main__":
+    main()
